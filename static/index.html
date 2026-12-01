@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>API Sentinel — Tableau de bord</title>
+<link rel="stylesheet" href="/static/style.css?v=2" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">◈</div>
+    <div>
+      <h1>API Sentinel</h1>
+      <p class="subtitle">Test automatisé des API REST — détection de vulnérabilités et comparaison de concurrence</p>
+    </div>
+  </div>
+  
+</header>
+
+<main>
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Cible à tester</h2>
+        <p class="hint">Renseignez l'API à auditer, puis lancez la campagne de tests.</p>
+      </div>
+      <button id="discoverBtn" class="secondary">Découvrir les endpoints</button>
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label for="baseUrl">URL de base</label>
+        <input id="baseUrl" type="text" placeholder="http://127.0.0.1:8011" value="http://127.0.0.1:8011" />
+      </div>
+      <div class="field">
+        <label for="pathSelect">Endpoint découvert</label>
+        <select id="pathSelect"><option value="/">/</option></select>
+      </div>
+      <div class="field">
+        <label for="pathInput">Chemin</label>
+        <input id="pathInput" type="text" placeholder="/api/users/1" value="/api/users/1" />
+      </div>
+      <div class="field">
+        <label for="method">Méthode HTTP</label>
+        <select id="method">
+          <option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option><option>PATCH</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="token">Jeton d'authentification (optionnel)</label>
+        <input id="token" type="text" placeholder="Bearer token" />
+      </div>
+      <div class="field">
+        <label for="maxWorkers">Threads maximum</label>
+        <input id="maxWorkers" type="number" value="8" min="1" max="32" />
+      </div>
+      <div class="field">
+        <label for="rateCount">Requêtes de débit (rate limit)</label>
+        <input id="rateCount" type="number" value="25" min="5" max="200" />
+      </div>
+    </div>
+
+    <details class="advanced">
+      <summary>Options avancées (en-têtes, paramètres, corps)</summary>
+      <div class="grid">
+        <div class="field">
+          <label for="headers">En-têtes (JSON)</label>
+          <textarea id="headers" rows="3" placeholder='{"Content-Type":"application/json"}'></textarea>
+        </div>
+        <div class="field">
+          <label for="params">Paramètres de requête (JSON)</label>
+          <textarea id="params" rows="3" placeholder='{"q":"test"}'></textarea>
+        </div>
+        <div class="field wide">
+          <label for="body">Corps de la requête (JSON)</label>
+          <textarea id="body" rows="3" placeholder='{"data":"value"}'></textarea>
+        </div>
+      </div>
+    </details>
+
+    <div class="actions">
+      <button id="runBtn" class="primary">Lancer les tests</button>
+      <span id="statusText" class="status"></span>
+    </div>
+  </section>
+
+  <section id="results" class="hidden">
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="vulns">Vulnérabilités</button>
+        <button class="tab" data-tab="concurrency">Concurrence (E/S)</button>
+        <button class="tab" data-tab="analysis">Analyse (CPU)</button>
+        <button class="tab" data-tab="ressources">Ressources (CPU / mémoire)</button>
+      </div>
+
+      <div id="tab-vulns" class="tabcontent">
+        <p id="vulnSummary" class="summary"></p>
+        <div class="table-wrap">
+          <table id="vulnTable">
+            <thead><tr><th>Scénario</th><th>Catégorie</th><th>Gravité</th><th>Preuve</th><th>Recommandation</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-concurrency" class="tabcontent hidden">
+        <div class="chart-wrap"><canvas id="concChart" height="120"></canvas></div>
+        <div class="table-wrap">
+          <table id="concTable">
+            <thead><tr><th>Approche</th><th>Requêtes</th><th>Succès</th><th>Erreurs</th><th>Durée (s)</th><th>Débit (req/s)</th><th>Latence moy. (ms)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-analysis" class="tabcontent hidden">
+        <div class="chart-wrap"><canvas id="anaChart" height="120"></canvas></div>
+        <div class="table-wrap">
+          <table id="anaTable">
+            <thead><tr><th>Approche</th><th>Réponses analysées</th><th>Durée (s)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-ressources" class="tabcontent hidden">
+        <div id="resCharts" class="res-charts"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="page-foot">API Sentinel — comparaison des stratégies séquentielle, multithread, asynchrone et multiprocessing.</footer>
+
+<script src="/static/app.js?v=3"></script>
+</body>
+</html>
